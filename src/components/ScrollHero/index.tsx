@@ -49,7 +49,8 @@ export default function Hero({ options }: ScrollHeroProps) {
               <li><a href="#avis">Avis</a></li>
               <li><a href="#commander">Commander</a></li>
             </ul>
-            <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a>
+            <a className={styles.mobileShop} href="/boutique">Boutique</a>
+            <a className={styles.phone} href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a>
           </nav>
 
           <div className={styles.stage}>

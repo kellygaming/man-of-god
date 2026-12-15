@@ -5,17 +5,11 @@
  * de fond commune : la grille tient comme une seule série sans qu'aucun vêtement
  * n'ait été redessiné. Ils vivent dans `public/products/`, nommés d'après le slug.
  *
- * Trois pièces attendent encore leur composition. Leur visuel est généré à
- * partir de la vraie photo du vêtement et de la planche composée prise comme
- * référence de décor, et servi depuis le CDN Higgsfield. Avant la mise en ligne, `node
- * scripts/localise-products.mjs` les rapatrie dans `public/products/` et réécrit
- * ce fichier : le catalogue ne doit pas dépendre d'un service tiers.
+ * Les visuels complémentaires dérivés sont livrés en WebP local.
  *
  * `image: null` marque une pièce sans aucun visuel : la carte affiche alors un
  * cadre « visuel à venir » et reste commandable.
  */
-
-const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_3HJdujTPUatDr1wioMxqGRiB5kw';
 
 export type ProductLine = 'MOG' | 'WOG' | 'CIELOS';
 export type ProductCategory = 'Pull' | 'T-shirt' | 'Top';
@@ -72,7 +66,7 @@ export const PRODUCTS: Product[] = [
     detail: 'Les trois croix du Calvaire au dos',
     colors: [COLORS.black, COLORS.grey, COLORS.white],
     sizes: SIZES,
-    image: `${CDN}/hf_20260910_195921_dc227150-4b6e-4779-95d9-c7f6306b9756.png`,
+    image: '/products/pull-man-of-god.webp',
     alt: 'Pull à capuche noir MAN OF GOD, sérigraphie blanche et rouge sur la poitrine',
   },
   {
@@ -84,7 +78,7 @@ export const PRODUCTS: Product[] = [
     detail: 'Les trois croix du Calvaire au dos',
     colors: [COLORS.black, COLORS.grey, COLORS.white],
     sizes: SIZES,
-    image: `${CDN}/hf_20260910_195921_a88ea69d-ab89-47b3-99e2-a3ebed39eff2.png`,
+    image: '/products/pull-woman-of-god.webp',
     alt: 'Pull à capuche noir WOMAN OF GOD, sérigraphie blanche et rouge sur la poitrine',
   },
   {
@@ -144,7 +138,7 @@ export const PRODUCTS: Product[] = [
     detail: 'Les trois croix du Calvaire au dos',
     colors: [COLORS.white, COLORS.black],
     sizes: SIZES,
-    image: `${CDN}/hf_20260910_195921_1a99a798-2477-4b52-9dfd-1722b2a23781.png`,
+    image: '/products/tshirt-man-of-god.webp',
     alt: 'T-shirt oversize blanc MAN OF GOD, vu de face et de dos',
   },
   {

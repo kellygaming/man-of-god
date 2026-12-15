@@ -52,8 +52,8 @@ export interface ScrollHeroOptions {
   mode?: HeroMode;
   keyframes?: KeyframeSet;
   frames?: FrameSet;
-  /** Séquence 9:16 utilisée sous 768 px. */
-  mobileFrames?: FrameSet;
+  /** Images portrait optimisées, préférées à la séquence 16:9 sous 768 px. */
+  mobileKeyframes?: KeyframeSet;
   chapters?: Chapters;
   /** Inertie du scroll : 0 = brut, 1 = figé. */
   smoothing?: number;
@@ -97,6 +97,11 @@ export class ScrollHero {
   private rafId = 0;
   private disposed = false;
   private reduced = false;
+  private mobileMode = false;
+  private useFrames = false;
+  private preloading = false;
+  private resizeObserver: ResizeObserver | null = null;
+  private mediaRevision = 0;
 
   private vw = 0;
   private vh = 0;
@@ -144,16 +149,18 @@ export class ScrollHero {
 
   private async setup() {
     this.onResize();
-    window.addEventListener('resize', this.onResize, { passive: true });
+    this.resizeObserver = new ResizeObserver(this.onResize);
+    this.resizeObserver.observe(this.sticky);
 
     try {
-      if (this.opts.mode === 'frames') await this.setupFrames();
-      else await this.setupKeyframes();
+      await this.loadMedia();
     } catch (err) {
       console.warn('[ScrollHero] préparation incomplète :', err);
     }
     if (this.disposed) return;
 
+    this.draw(this.current);
+    this.updateUI(this.current);
     this.opts.onReady?.();
 
     if (this.reduced) {
@@ -171,32 +178,44 @@ export class ScrollHero {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
     window.removeEventListener('scroll', this.onScroll);
-    window.removeEventListener('resize', this.onResize);
+    this.resizeObserver?.disconnect();
     this.cache.clear();
   }
 
   // ------------------------------------------------------------- mode keyframes
 
-  private async setupKeyframes() {
-    const k = this.opts.keyframes;
-    if (!k) throw new Error('option `keyframes` manquante');
-    const [hoodie, fabric] = await Promise.all([loadImage(k.hoodie), loadImage(k.fabric)]);
+  private async loadMedia() {
+    const revision = ++this.mediaRevision;
+    const mobile = window.matchMedia('(max-width: 767px)').matches && !!this.opts.mobileKeyframes;
+    if (!mobile && this.opts.mode === 'frames' && this.opts.frames) {
+      if (!this.frameSet) this.frameSet = this.opts.frames;
+      const opening = await this.loadFrame(0);
+      if (this.disposed || revision !== this.mediaRevision) return;
+      if (opening) {
+        this.mobileMode = false;
+        this.useFrames = true;
+        this.dirty = true;
+        if (!this.reduced && !this.preloading) {
+          this.preloading = true;
+          void this.backgroundPreload().finally(() => { this.preloading = false; });
+        }
+        return;
+      }
+    }
+    const keyframes = mobile ? this.opts.mobileKeyframes : this.opts.keyframes;
+    if (!keyframes) return;
+    const hoodie = await loadImage(keyframes.hoodie);
+    if (this.disposed || revision !== this.mediaRevision) return;
+    this.mobileMode = mobile;
+    this.useFrames = false;
     this.kHoodie = hoodie;
-    this.kFabric = fabric;
+    this.kFabric = null;
     this.dirty = true;
-  }
-
-  // ---------------------------------------------------------------- mode frames
-
-  private async setupFrames() {
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    const set = (isMobile && this.opts.mobileFrames) || this.opts.frames;
-    if (!set) throw new Error('option `frames` manquante');
-    this.frameSet = set;
-
-    // Première frame bloquante, le reste en tâche de fond.
-    await this.loadFrame(0);
-    void this.backgroundPreload();
+    if (!this.reduced) void loadImage(keyframes.fabric).then((image) => {
+      if (this.disposed || revision !== this.mediaRevision) return;
+      this.kFabric = image;
+      this.dirty = true;
+    });
   }
 
   private loadFrame(index: number): PendingImage {
@@ -219,7 +238,7 @@ export class ScrollHero {
     const seen = new Set<number>();
     for (let step = 8; step >= 1; step = step >> 1) {
       for (let i = 0; i < total; i += step) {
-        if (this.disposed) return;
+        if (this.disposed || !this.useFrames) return;
         if (seen.has(i)) continue;
         seen.add(i);
         await this.loadFrame(i);
@@ -249,9 +268,13 @@ export class ScrollHero {
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const crossedBreakpoint = this.vw > 0 && (this.vw < 768) !== (w < 768);
     this.vw = w;
     this.vh = h;
     this.dirty = true;
+    if (crossedBreakpoint) void this.loadMedia().then(() => { if (this.reduced && !this.disposed) this.draw(0); });
+    else if (this.reduced) this.draw(0);
+    if (!this.reduced) this.onScroll();
   }
 
   private onScroll() {
@@ -295,7 +318,7 @@ export class ScrollHero {
   private draw(p: number) {
     this.ctx.fillStyle = '#0a0a0a';
     this.ctx.fillRect(0, 0, this.vw, this.vh);
-    if (this.opts.mode === 'frames') this.drawFrames(p);
+    if (this.useFrames) this.drawFrames(p);
     else this.drawKeyframes(p);
   }
 
@@ -307,6 +330,7 @@ export class ScrollHero {
     const img = this.cache.get(index)?.settled ?? this.nearestLoaded(index);
     if (img) this.cover(img, 1, 1);
 
+    if (this.reduced) return;
     for (let d = 1; d <= this.opts.preloadAhead; d++) {
       const i = index + d;
       if (i < total) this.loadFrame(i);
@@ -316,18 +340,18 @@ export class ScrollHero {
   /** Approximation du travelling : le hoodie grossit, le tissu monte en fondu. */
   private drawKeyframes(p: number) {
     const t = easeInOut(clamp(p, 0, 1));
-    this.cover(this.kHoodie, lerp(1, ZOOM_MAX, t), 1);
+    this.cover(this.kHoodie, lerp(1, this.mobileMode ? 2.25 : ZOOM_MAX, t), 1, this.mobileMode ? 0.27 : 0.5);
     this.cover(this.kFabric, lerp(1.6, 1, t), clamp((t - 0.55) / 0.45, 0, 1));
   }
 
   /** Dessine une image en object-fit: cover, centrée, avec zoom et opacité. */
-  private cover(img: HTMLImageElement | null, scale = 1, alpha = 1) {
+  private cover(img: HTMLImageElement | null, scale = 1, alpha = 1, focusY = 0.5) {
     if (!img || alpha <= 0 || !img.naturalWidth) return;
     const ratio = Math.max(this.vw / img.naturalWidth, this.vh / img.naturalHeight) * scale;
     const w = img.naturalWidth * ratio;
     const h = img.naturalHeight * ratio;
     this.ctx.globalAlpha = alpha;
-    this.ctx.drawImage(img, (this.vw - w) / 2, (this.vh - h) / 2, w, h);
+    this.ctx.drawImage(img, (this.vw - w) / 2, (this.vh - h) * focusY, w, h);
     this.ctx.globalAlpha = 1;
   }
 }
