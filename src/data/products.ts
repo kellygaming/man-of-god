@@ -3,19 +3,13 @@
  *
  * Les visuels sont les photos de la marque, détourées et posées sur une planche
  * de fond commune : la grille tient comme une seule série sans qu'aucun vêtement
- * n'ait été redessiné. Ils vivent dans `public/products/`, nommés d'après le slug.
+ * n'ait été redessiné. Ils vivent dans `public/products/noel/`, nommés d'après le slug.
  *
- * Trois pièces attendent encore leur composition. Leur visuel est généré à
- * partir de la vraie photo du vêtement et de la planche composée prise comme
- * référence de décor, et servi depuis le CDN Higgsfield. Avant la mise en ligne, `node
- * scripts/localise-products.mjs` les rapatrie dans `public/products/` et réécrit
- * ce fichier : le catalogue ne doit pas dépendre d'un service tiers.
+ * Les visuels complémentaires dérivés sont livrés en WebP local.
  *
  * `image: null` marque une pièce sans aucun visuel : la carte affiche alors un
  * cadre « visuel à venir » et reste commandable.
  */
-
-const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_3HJdujTPUatDr1wioMxqGRiB5kw';
 
 export type ProductLine = 'MOG' | 'WOG' | 'CIELOS';
 export type ProductCategory = 'Pull' | 'T-shirt' | 'Top';
@@ -69,23 +63,11 @@ export const PRODUCTS: Product[] = [
     line: 'MOG',
     category: 'Pull',
     priceXof: 15000,
-    detail: 'Les trois croix du Calvaire au dos',
+    detail: 'Motif de crucifix au dos',
     colors: [COLORS.black, COLORS.grey, COLORS.white],
     sizes: SIZES,
-    image: `${CDN}/hf_20260910_195921_dc227150-4b6e-4779-95d9-c7f6306b9756.png`,
-    alt: 'Pull à capuche noir MAN OF GOD, sérigraphie blanche et rouge sur la poitrine',
-  },
-  {
-    slug: 'pull-woman-of-god',
-    name: 'Pull WOMAN OF GOD',
-    line: 'WOG',
-    category: 'Pull',
-    priceXof: 15000,
-    detail: 'Les trois croix du Calvaire au dos',
-    colors: [COLORS.black, COLORS.grey, COLORS.white],
-    sizes: SIZES,
-    image: `${CDN}/hf_20260910_195921_a88ea69d-ab89-47b3-99e2-a3ebed39eff2.png`,
-    alt: 'Pull à capuche noir WOMAN OF GOD, sérigraphie blanche et rouge sur la poitrine',
+    image: '/products/noel/pull-man-of-god.webp',
+    alt: 'Pull à capuche gris MAN OF GOD, présenté de face et de dos',
   },
   {
     slug: 'tshirt-delave-man-of-god',
@@ -96,8 +78,20 @@ export const PRODUCTS: Product[] = [
     detail: 'Au dos : « De Christ, par Christ, pour Christ » — Romains 11:36',
     colors: [COLORS.taupe],
     sizes: SIZES,
-    image: '/products/tshirt-delave-man-of-god.jpg',
+    image: '/products/noel/tshirt-delave-man-of-god.webp',
     alt: 'T-shirt oversize délavé taupe MAN OF GOD, vu de face et de dos',
+  },
+  {
+    slug: 'tshirt-delave-man-of-god-gris',
+    name: 'T-shirt délavé gris MAN OF GOD',
+    line: 'MOG',
+    category: 'T-shirt',
+    priceXof: 8000,
+    detail: 'Les trois croix du Calvaire au dos',
+    colors: [COLORS.stone],
+    sizes: SIZES,
+    image: '/products/noel/tshirt-delave-man-of-god-gris.webp',
+    alt: 'T-shirt délavé gris MAN OF GOD de face et de dos, motif des trois croix',
   },
   {
     slug: 'tshirt-delave-woman-of-god',
@@ -105,11 +99,11 @@ export const PRODUCTS: Product[] = [
     line: 'WOG',
     category: 'T-shirt',
     priceXof: 8000,
-    detail: 'Les trois croix du Calvaire au dos',
-    colors: [COLORS.stone],
+    detail: 'Au dos : « De Christ, par Christ, pour Christ » — Romains 11:36',
+    colors: [COLORS.taupe],
     sizes: SIZES,
-    image: '/products/tshirt-delave-woman-of-god.jpg',
-    alt: 'T-shirt oversize délavé gris WOMAN OF GOD, vu de face et de dos',
+    image: '/products/noel/tshirt-delave-woman-of-god.webp',
+    alt: 'T-shirt délavé taupe WOMAN OF GOD, vu de face et de dos',
   },
   {
     slug: 'tshirt-manches-longues-woman-of-god',
@@ -117,11 +111,11 @@ export const PRODUCTS: Product[] = [
     line: 'WOG',
     category: 'T-shirt',
     priceXof: 8000,
-    detail: 'Dessin au trait : le berger et l’agneau',
+    detail: 'À l’avant : le berger et l’agneau',
     colors: [COLORS.white],
     sizes: SIZES,
-    image: '/products/tshirt-manches-longues-woman-of-god.jpg',
-    alt: 'T-shirt blanc à manches longues WOMAN OF GOD, avec un dessin au trait',
+    image: '/products/noel/tshirt-manches-longues-woman-of-god.webp',
+    alt: 'T-shirt blanc à manches longues WOMAN OF GOD, motif du berger portant l’agneau sur le devant',
   },
   {
     slug: 'tshirt-cielos',
@@ -132,7 +126,7 @@ export const PRODUCTS: Product[] = [
     detail: 'Au dos : dessin au trait — Éphésiens 2:19',
     colors: [COLORS.white],
     sizes: SIZES,
-    image: '/products/tshirt-cielos.jpg',
+    image: '/products/noel/tshirt-cielos.webp',
     alt: 'T-shirt blanc CIELOS, vu de face et de dos',
   },
   {
@@ -142,10 +136,34 @@ export const PRODUCTS: Product[] = [
     category: 'T-shirt',
     priceXof: 8000,
     detail: 'Les trois croix du Calvaire au dos',
-    colors: [COLORS.white, COLORS.black],
+    colors: [COLORS.white],
     sizes: SIZES,
-    image: `${CDN}/hf_20260910_195921_1a99a798-2477-4b52-9dfd-1722b2a23781.png`,
-    alt: 'T-shirt oversize blanc MAN OF GOD, vu de face et de dos',
+    image: '/products/noel/tshirt-man-of-god.webp',
+    alt: 'Dos du t-shirt oversize blanc MAN OF GOD, motif des trois croix',
+  },
+  {
+    slug: 'tshirt-man-of-god-galates',
+    name: 'T-shirt MAN OF GOD Galates 5:1',
+    line: 'MOG',
+    category: 'T-shirt',
+    priceXof: 8000,
+    detail: 'Au dos : menottes ouvertes et inscription « FREE »',
+    colors: [COLORS.white],
+    sizes: SIZES,
+    image: '/products/noel/tshirt-man-of-god-galates.webp',
+    alt: 'T-shirt blanc MAN OF GOD avec marquage rouge devant et menottes ouvertes au dos',
+  },
+  {
+    slug: 'tshirt-woman-of-god',
+    name: 'T-shirt WOMAN OF GOD',
+    line: 'WOG',
+    category: 'T-shirt',
+    priceXof: 8000,
+    detail: 'Au dos : le berger et l’agneau',
+    colors: [COLORS.white],
+    sizes: SIZES,
+    image: '/products/noel/tshirt-woman-of-god.webp',
+    alt: 'T-shirt blanc WOMAN OF GOD avec un dessin du berger et de l’agneau au dos',
   },
   {
     slug: 'top-woman-of-god-manches-courtes',
@@ -156,7 +174,7 @@ export const PRODUCTS: Product[] = [
     detail: 'Coupe ajustée, maille côtelée',
     colors: [COLORS.black, COLORS.white],
     sizes: SIZES,
-    image: '/products/top-woman-of-god-manches-courtes.jpg',
+    image: '/products/noel/top-woman-of-god-manches-courtes.webp',
     alt: 'Top ajusté WOMAN OF GOD à manches courtes, en noir et en blanc',
   },
   {
@@ -168,7 +186,7 @@ export const PRODUCTS: Product[] = [
     detail: 'Coupe ajustée, maille côtelée',
     colors: [COLORS.black, COLORS.pink, COLORS.white],
     sizes: SIZES,
-    image: '/products/top-woman-of-god-manches-longues.jpg',
+    image: '/products/noel/top-woman-of-god-manches-longues.webp',
     alt: 'Top ajusté WOMAN OF GOD à manches longues, en blanc, rose et noir',
   },
 ];

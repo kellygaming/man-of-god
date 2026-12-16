@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { formatPrice, TOP_BUNDLE, type Product } from '@/data/products';
-import { orderLink } from '@/data/site';
+import Link from 'next/link';
+import { checkoutLink, currentPrice } from '@/data/checkout';
 import styles from './shop.module.css';
 
 export interface ProductCardProps {
@@ -51,7 +52,10 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         </ul>
 
         <p className={styles.price}>
-          {formatPrice(product.priceXof)}
+          {formatPrice(currentPrice(product))}
+          {currentPrice(product) < product.priceXof && (
+            <span className={styles.bundle}><del>{formatPrice(product.priceXof)}</del> · Promo Noël</span>
+          )}
           {isTop && (
             <span className={styles.bundle}>
               {TOP_BUNDLE.quantity} pour {formatPrice(TOP_BUNDLE.priceXof)}
@@ -59,14 +63,12 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           )}
         </p>
 
-        <a
+        <Link
           className={`button ${styles.cta}`}
-          href={orderLink(product.name)}
-          target="_blank"
-          rel="noreferrer"
+          href={checkoutLink(product)}
         >
           Commander
-        </a>
+        </Link>
       </div>
     </li>
   );

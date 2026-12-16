@@ -1,4 +1,5 @@
-import { SITE, orderLink } from '@/data/site';
+import Link from 'next/link';
+import { SITE } from '@/data/site';
 import styles from './sections.module.css';
 
 export default function Order() {
@@ -14,9 +15,9 @@ export default function Order() {
           la livraison dans la foulée. Paiement à la livraison à {SITE.city}.
         </p>
         <div className={styles.actions}>
-          <a className="button button--solid" href={orderLink()} target="_blank" rel="noreferrer">
-            Commander sur WhatsApp
-          </a>
+          <Link className="button button--solid" href="/commander">
+            Préparer ma commande
+          </Link>
           <a className="button" href={`tel:${SITE.phone}`}>
             {SITE.phoneDisplay}
           </a>

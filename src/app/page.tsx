@@ -6,8 +6,8 @@ import Order from '@/components/sections/Order';
 import Footer from '@/components/sections/Footer';
 import {
   HERO_FRAMES,
-  HERO_FRAMES_MOBILE,
   HERO_KEYFRAMES,
+  HERO_KEYFRAMES_MOBILE,
   HERO_MODE,
 } from '@/config/hero';
 
@@ -20,9 +20,10 @@ export default function Home() {
             ? {
                 mode: 'frames',
                 frames: HERO_FRAMES,
-                ...(HERO_FRAMES_MOBILE ? { mobileFrames: HERO_FRAMES_MOBILE } : {}),
+                keyframes: HERO_KEYFRAMES,
+                mobileKeyframes: HERO_KEYFRAMES_MOBILE,
               }
-            : { mode: 'keyframes', keyframes: HERO_KEYFRAMES }
+            : { mode: 'keyframes', keyframes: HERO_KEYFRAMES, mobileKeyframes: HERO_KEYFRAMES_MOBILE }
         }
       />
       <Collection />
