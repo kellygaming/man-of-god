@@ -162,11 +162,23 @@ place ces cartes en fin de grille, pour ne pas ouvrir sur des cadres vides.
 
 La méthode de composition est décrite dans `docs/visuels-boutique.md`.
 
+## Le paiement
+
+`/commander` propose le paiement en ligne via PayDunya et la commande WhatsApp,
+payée à la livraison. Sans clés PayDunya, seul WhatsApp s'affiche.
+
+1. `POST /api/paiement` recalcule le total depuis le catalogue et crée la facture.
+2. Le client paie chez PayDunya et revient sur `/commander/resultat?token=…`.
+3. `POST /api/paiement/ipn` reçoit la notification et alerte le vendeur sur Telegram.
+
+Les étapes 2 et 3 relisent la facture chez PayDunya : ni le retour du navigateur
+ni la notification ne font foi. Le site n'a pas de base de données, la commande
+est portée par le `custom_data` de la facture. Les frais de livraison ne sont pas
+inclus. Variables à renseigner : voir `.env.example`.
+
 ## À compléter
 
 - Reprise du clip du hero en 1080p, et sa déclinaison 9:16 pour le mobile.
 - Rapatrier les visuels produit et les images clés, puis couper la dépendance
   au CDN Higgsfield.
 - Polices de la marque, si elles diffèrent de Montserrat et Great Vibes.
-- Paiement en ligne : Wave, Orange Money et MTN via CinetPay ou Paystack.
-  Aujourd'hui la commande passe par WhatsApp et par téléphone.

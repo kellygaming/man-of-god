@@ -1,5 +1,5 @@
 import type { Product } from './products';
-import { formatPrice } from './products';
+import { PRODUCTS, TOP_BUNDLE, formatPrice } from './products';
 import { SITE } from './site';
 
 export const CHRISTMAS_TEE_PRICE = 7000;
@@ -14,29 +14,97 @@ export function checkoutLink(product?: Product) {
 
 export const contactLink = `https://wa.me/${SITE.whatsapp}`;
 
-export function orderDraft(product: Product, data: FormData) {
+/** Commande validée. Sert au message WhatsApp comme au paiement en ligne. */
+export interface Order {
+  article: string;
+  taille: string;
+  couleur: string;
+  quantite: number;
+  /** Total des articles en FCFA, hors livraison. */
+  total: number;
+  nom: string;
+  telephone: string;
+  ville: string;
+  quartier: string;
+  adresse: string;
+  note: string;
+}
+
+/** Longueurs maximales, reprises par les champs du formulaire. */
+export const FIELD_LIMITS = {
+  nom: 100, telephone: 24, ville: 80, quartier: 100, adresse: 180, note: 240,
+} as const;
+
+export function orderTotal(product: Product, quantity: number) {
+  const unit = currentPrice(product);
+  if (product.category !== 'Top') return unit * quantity;
+  const bundles = Math.floor(quantity / TOP_BUNDLE.quantity);
+  return bundles * TOP_BUNDLE.priceXof + (quantity % TOP_BUNDLE.quantity) * unit;
+}
+
+/**
+ * Lit et valide le formulaire. Exécutée dans le navigateur et sur le serveur :
+ * le total vient toujours du catalogue, jamais du client.
+ */
+export function readOrder(data: FormData): Order | null {
   const field = (name: string) => String(data.get(name) ?? '').trim().replace(/\s+/g, ' ');
+  const product = PRODUCTS.find((p) => p.slug === field('article'));
   const quantity = Number(field('quantite'));
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20 ||
+  if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 20 ||
       !product.sizes.includes(field('taille')) ||
       !product.colors.some(({ name }) => name === field('couleur')) ||
       !['nom', 'telephone', 'ville', 'quartier', 'adresse'].every(field) ||
+      Object.entries(FIELD_LIMITS).some(([name, max]) => field(name).length > max) ||
       field('telephone').replace(/\D/g, '').length < 8) return null;
-  const lines = [
-    'Bonjour AURA BRAND, je souhaite commander :',
-    `Article : ${product.name}`,
-    `Taille : ${field('taille')} | Couleur : ${field('couleur')} | Quantité : ${quantity}`,
-    `Prix unitaire : ${formatPrice(currentPrice(product))}`,
-    ...(product.category === 'Top' && quantity >= 2 ? ['Offre tops : à confirmer selon les pièces choisies.'] : []),
+  return {
+    article: product.name,
+    taille: field('taille'),
+    couleur: field('couleur'),
+    quantite: quantity,
+    total: orderTotal(product, quantity),
+    nom: field('nom'),
+    telephone: field('telephone'),
+    ville: field('ville'),
+    quartier: field('quartier'),
+    adresse: field('adresse'),
+    note: field('note'),
+  };
+}
+
+/** Détail de la commande, commun à WhatsApp et à l'alerte vendeur. */
+export function orderLines(order: Order) {
+  return [
+    `Article : ${order.article}`,
+    `Taille : ${order.taille} | Couleur : ${order.couleur} | Quantité : ${order.quantite}`,
+    `Total articles : ${formatPrice(order.total)}`,
     '',
-    `Nom : ${field('nom')}`,
-    `Téléphone : ${field('telephone')}`,
-    `Ville : ${field('ville')}`,
-    `Quartier : ${field('quartier')}`,
-    `Adresse ou repère : ${field('adresse')}`,
-    ...(field('note') ? [`Précisions : ${field('note')}`] : []),
+    `Nom : ${order.nom}`,
+    `Téléphone : ${order.telephone}`,
+    `Ville : ${order.ville}`,
+    `Quartier : ${order.quartier}`,
+    `Adresse ou repère : ${order.adresse}`,
+    ...(order.note ? [`Précisions : ${order.note}`] : []),
+  ];
+}
+
+const whatsappLink = (lines: string[]) =>
+  `${contactLink}?text=${encodeURIComponent(lines.join('\n'))}`;
+
+export function orderDraft(order: Order) {
+  return whatsappLink([
+    'Bonjour AURA BRAND, je souhaite commander :',
+    ...orderLines(order),
     '',
     'Merci de me confirmer la disponibilité, les frais de livraison et le paiement.',
-  ];
-  return `${contactLink}?text=${encodeURIComponent(lines.join('\n'))}`;
+  ]);
+}
+
+export function paidOrderDraft(order: Order, reference: string) {
+  return whatsappLink([
+    'Bonjour AURA BRAND, je viens de payer ma commande en ligne :',
+    `Référence PayDunya : ${reference}`,
+    ...orderLines(order),
+    '',
+    'Merci de me confirmer la livraison.',
+  ]);
 }
