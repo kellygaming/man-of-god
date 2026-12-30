@@ -160,6 +160,11 @@ slug de la pièce. Pour en ajouter un, déposez l'image et renseignez `image` da
 affiche un cadre « visuel à venir » et la pièce reste commandable. La boutique
 place ces cartes en fin de grille, pour ne pas ouvrir sur des cadres vides.
 
+`views` ajoute des vues à une pièce (dos, porté, autre coloris) : la carte
+devient défilante. Les affiches et photos d'ambiance, qui ne vendent pas une
+pièce précise, vont dans `public/lookbook/` et dans `Lookbook.tsx`, affiché sur
+l'accueil.
+
 La méthode de composition est décrite dans `docs/visuels-boutique.md`.
 
 ## Le paiement

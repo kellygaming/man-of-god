@@ -1,0 +1,23 @@
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); list-style: none; margin: 0; padding: 0; }
+.look { margin: 0; }
+.frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--charcoal); }
+.frame img { object-fit: cover; }
+.look figcaption { display: grid; gap: 4px; margin-top: 14px; font-size: 14px; line-height: 1.5; }
+.look figcaption span { color: #a8a5a0; font-size: 13px; }
+
+/* Sur mobile, une bande à faire défiler : les affiches restent lisibles. */
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 80%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .grid::-webkit-scrollbar { display: none; }
+  .grid li { scroll-snap-align: start; }
+}

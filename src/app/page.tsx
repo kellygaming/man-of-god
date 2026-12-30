@@ -1,5 +1,6 @@
 import Hero from '@/components/ScrollHero';
 import Collection from '@/components/sections/Collection';
+import Lookbook from '@/components/sections/Lookbook';
 import Material from '@/components/sections/Material';
 import Testimonials from '@/components/sections/Testimonials';
 import Order from '@/components/sections/Order';
@@ -27,6 +28,7 @@ export default function Home() {
         }
       />
       <Collection />
+      <Lookbook />
       <Material />
       <Testimonials />
       <Order />

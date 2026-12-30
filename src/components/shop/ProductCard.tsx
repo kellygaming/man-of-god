@@ -1,7 +1,7 @@
-import Image from 'next/image';
 import { formatPrice, TOP_BUNDLE, type Product } from '@/data/products';
 import Link from 'next/link';
 import { checkoutLink, currentPrice } from '@/data/checkout';
+import ProductViews from './ProductViews';
 import styles from './shop.module.css';
 
 export interface ProductCardProps {
@@ -17,12 +17,9 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     <li className={styles.card}>
       <div className={styles.thumb}>
         {product.image ? (
-          <Image
-            src={product.image}
-            alt={product.alt}
-            fill
-            sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 23vw"
-            className={styles.image}
+          <ProductViews
+            name={product.name}
+            views={[{ src: product.image, alt: product.alt }, ...(product.views ?? [])]}
             priority={priority}
           />
         ) : (
