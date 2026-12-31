@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { PRODUCTS, formatPrice } from '@/data/products';
-import { FIELD_LIMITS, currentPrice, orderDraft, orderTotal, readOrder } from '@/data/checkout';
+import { FIELD_LIMITS, orderDraft, orderTotal, readOrder } from '@/data/checkout';
 import styles from './checkout.module.css';
 
 const INVALID = 'Vérifiez les champs et saisissez un numéro de téléphone valide.';
@@ -57,7 +57,7 @@ export default function CheckoutForm({ article, onlinePayment }: {
     <form className={styles.form} onSubmit={submit}>
       <label>Article<select name="article" value={slug} onChange={e => { setSlug(e.target.value); setQuantity('1'); setError(''); }} required>
         <option value="" disabled>Choisir un article</option>
-        {PRODUCTS.map(p => <option key={p.slug} value={p.slug}>{p.name} · {formatPrice(currentPrice(p))}</option>)}
+        {PRODUCTS.map(p => <option key={p.slug} value={p.slug}>{p.name} · {formatPrice(p.priceXof)}</option>)}
       </select></label>
       {product && (
         <div className={styles.fields} key={product.slug}>

@@ -19,7 +19,7 @@ const LINES: { value: LineFilter; label: string }[] = [
   { value: 'all', label: 'Tout' },
   { value: 'MOG', label: 'MOG — Homme' },
   { value: 'WOG', label: 'WOG — Femme' },
-  { value: 'CIELOS', label: 'Cielos' },
+  { value: 'CIELOIS', label: 'Cielois' },
 ];
 
 /** Pluriel des catégories pour les puces de filtre. */

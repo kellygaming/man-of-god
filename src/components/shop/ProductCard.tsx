@@ -1,6 +1,6 @@
 import { formatPrice, TOP_BUNDLE, type Product } from '@/data/products';
 import Link from 'next/link';
-import { checkoutLink, currentPrice } from '@/data/checkout';
+import { checkoutLink } from '@/data/checkout';
 import ProductViews from './ProductViews';
 import styles from './shop.module.css';
 
@@ -49,10 +49,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         </ul>
 
         <p className={styles.price}>
-          {formatPrice(currentPrice(product))}
-          {currentPrice(product) < product.priceXof && (
-            <span className={styles.bundle}><del>{formatPrice(product.priceXof)}</del> · Promo Noël</span>
-          )}
+          {formatPrice(product.priceXof)}
           {isTop && (
             <span className={styles.bundle}>
               {TOP_BUNDLE.quantity} pour {formatPrice(TOP_BUNDLE.priceXof)}

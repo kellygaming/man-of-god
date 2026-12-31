@@ -25,8 +25,8 @@ const LOOKS = [
   },
   {
     src: '/lookbook/cielos.webp',
-    alt: 'Affiche CIELOS : une femme et un homme en t-shirts blancs CIELOS dans une rue, dessin Éphésiens 2:19 au dos',
-    title: 'CIELOS',
+    alt: 'Affiche CIELOIS : une femme et un homme en t-shirts blancs CIELOIS dans une rue, dessin Éphésiens 2:19 au dos',
+    title: 'CIELOIS',
     text: 'Notre citoyenneté est dans les cieux.',
   },
 ];

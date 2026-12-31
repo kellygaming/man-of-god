@@ -2,12 +2,6 @@ import type { Product } from './products';
 import { PRODUCTS, TOP_BUNDLE, formatPrice } from './products';
 import { SITE } from './site';
 
-export const CHRISTMAS_TEE_PRICE = 7000;
-
-export function currentPrice(product: Product) {
-  return product.category === 'T-shirt' ? CHRISTMAS_TEE_PRICE : product.priceXof;
-}
-
 export function checkoutLink(product?: Product) {
   return product ? `/commander?article=${encodeURIComponent(product.slug)}` : '/commander';
 }
@@ -36,7 +30,7 @@ export const FIELD_LIMITS = {
 } as const;
 
 export function orderTotal(product: Product, quantity: number) {
-  const unit = currentPrice(product);
+  const unit = product.priceXof;
   if (product.category !== 'Top') return unit * quantity;
   const bundles = Math.floor(quantity / TOP_BUNDLE.quantity);
   return bundles * TOP_BUNDLE.priceXof + (quantity % TOP_BUNDLE.quantity) * unit;

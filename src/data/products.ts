@@ -11,7 +11,7 @@
  * cadre « visuel à venir » et reste commandable.
  */
 
-export type ProductLine = 'MOG' | 'WOG' | 'CIELOS';
+export type ProductLine = 'MOG' | 'WOG' | 'CIELOIS';
 export type ProductCategory = 'Pull' | 'T-shirt' | 'Top';
 
 export interface ProductColor {
@@ -176,15 +176,15 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: 'tshirt-cielos',
-    name: 'T-shirt CIELOS',
-    line: 'CIELOS',
+    name: 'T-shirt CIELOIS',
+    line: 'CIELOIS',
     category: 'T-shirt',
     priceXof: 8000,
     detail: 'Au dos : dessin au trait — Éphésiens 2:19',
     colors: [COLORS.white],
     sizes: SIZES,
     image: '/products/noel/tshirt-cielos.webp',
-    alt: 'T-shirt blanc CIELOS, vu de face et de dos',
+    alt: 'T-shirt blanc CIELOIS, vu de face et de dos',
   },
   {
     slug: 'tshirt-man-of-god',
