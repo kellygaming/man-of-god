@@ -87,7 +87,7 @@ export default function CheckoutForm({ article, onlinePayment }: {
           <legend>Paiement</legend>
           <label className={styles.method}>
             <input type="radio" name="paiement" checked={method === 'online'} onChange={() => setMethod('online')} />
-            <span><strong>Payer maintenant</strong><small>Mobile Money ou carte, via PayDunya</small></span>
+            <span><strong>Payer maintenant</strong><small>Mobile Money Côte d’Ivoire, via PayDunya</small></span>
           </label>
           <label className={styles.method}>
             <input type="radio" name="paiement" checked={method === 'whatsapp'} onChange={() => setMethod('whatsapp')} />

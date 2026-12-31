@@ -3,7 +3,7 @@ import type { Order } from '@/data/checkout';
 import { SITE } from '@/data/site';
 
 /**
- * PayDunya, paiement Mobile Money et carte. Même principe que sur KoraTopup :
+ * PayDunya, paiement Mobile Money (Côte d’Ivoire). Même principe que sur KoraTopup :
  * ni le retour du client ni la notification (IPN) ne font foi. On n'en retient
  * que le jeton, puis on relit la facture chez PayDunya avec nos clés.
  *
